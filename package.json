@@ -1,0 +1,136 @@
+{
+  "name": "coding-vibe",
+  "displayName": "Coding Vibe",
+  "description": "Extension VS Code collaborative avec partage de code et communication en temps réel",
+  "version": "0.0.1",
+  "repository": {
+  "type": "git",
+  "url": "https://github.com/smiler00/coding-vibe.git"
+},
+
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+    "activationEvents": [
+    "onCommand:coding-vibe.openCollaboration",
+    "onCommand:coding-vibe.startSession",
+    "onCommand:coding-vibe.joinSession",
+    "onCommand:coding-vibe.stopSession",
+    "onCommand:coding-vibe.inviteParticipants",
+    "onCommand:coding-vibe.openChat"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "coding-vibe.openCollaboration",
+        "title": "Coding Vibe: Open Collaboration Panel",
+        "category": "Coding Vibe"
+      },
+      {
+        "command": "coding-vibe.startSession",
+        "title": "Coding Vibe: Start Session",
+        "category": "Coding Vibe"
+      },
+      {
+        "command": "coding-vibe.joinSession",
+        "title": "Coding Vibe: Join Session",
+        "category": "Coding Vibe"
+      },
+      {
+        "command": "coding-vibe.stopSession",
+        "title": "Coding Vibe: Stop Session",
+        "category": "Coding Vibe"
+      },
+      {
+        "command": "coding-vibe.inviteParticipants",
+        "title": "Coding Vibe: Invite Participants",
+        "category": "Coding Vibe"
+      }
+      ,
+      {
+        "command": "coding-vibe.openChat",
+        "title": "Coding Vibe: Open Collaboration Panel",
+        "category": "Coding Vibe"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "coding-vibe.startSession",
+          "when": "!coding-vibe:inSession"
+        },
+        {
+          "command": "coding-vibe.joinSession",
+          "when": "!coding-vibe:inSession"
+        },
+        {
+          "command": "coding-vibe.stopSession",
+          "when": "coding-vibe:inSession"
+        },
+        {
+          "command": "coding-vibe.inviteParticipants",
+          "when": "coding-vibe:inSession"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "coding-vibe.startSession",
+          "group": "navigation",
+          "when": "!coding-vibe:inSession"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "coding-vibe.startSession",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "!coding-vibe:inSession"
+      },
+      {
+        "command": "coding-vibe.stopSession",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q",
+        "when": "coding-vibe:inSession"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "dev": "npm run watch",
+    "start": "node out/server.js",
+    "dev-server": "ts-node server.ts",
+    "build": "tsc",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/glob": "^7.1.4",
+    "@types/mocha": "^9.0.0",
+    "@types/node": "^14.18.63",
+    "@types/vscode": "^1.60.0",
+    "@types/ws": "^8.18.1",
+    "@typescript-eslint/eslint-plugin": "^4.31.1",
+    "@typescript-eslint/parser": "^4.31.1",
+    "@vscode/test-electron": "^1.6.2",
+    "eslint": "^7.32.0",
+    "glob": "^7.1.7",
+    "mocha": "^9.1.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^4.4.3"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.5",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.5.1"
+  }
+}

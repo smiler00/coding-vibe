@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coding Vibe - Collaboration</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      .participant-status.you {
+        color: #6366f1;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 p-4">
+    <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">
+          Session de collaboration
+        </h1>
+        <div class="flex items-center space-x-2">
+          <button
+            id="sound-toggle-btn"
+            title="Activer/Désactiver les notifications sonores"
+            class="px-3 py-1 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none"
+          >
+            <i class="fas fa-bell text-yellow-500"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="connection-status" class="mb-6 p-4 rounded-lg">
+        <div class="flex items-center mb-2">
+          <span
+            id="connection-status-dot"
+            class="w-3 h-3 rounded-full bg-red-500 mr-2"
+          ></span>
+          <span id="connection-status-text" class="font-medium"
+            >Déconnecté</span
+          >
+        </div>
+
+        <div id="connection-form" class="space-y-4">
+          <div>
+            <label
+              for="server-url"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >URL du serveur</label
+            >
+            <input
+              type="text"
+              id="server-url"
+              value="http://localhost:3000"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="username"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Nom d'utilisateur</label
+            >
+            <input
+              type="text"
+              id="username"
+              placeholder="Votre nom"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="session-id-input"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >ID de session (optionnel)</label
+            >
+            <input
+              type="text"
+              id="session-id-input"
+              placeholder="Laissez vide pour créer une nouvelle session"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div class="flex space-x-2">
+            <button
+              id="connect-btn"
+              class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Se connecter
+            </button>
+            <button
+              id="disconnect-btn"
+              disabled
+              class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+            >
+              Se déconnecter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="session-info" class="hidden mb-6 p-4 bg-indigo-50 rounded-lg">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-medium text-indigo-800">Session active</h2>
+          <span
+            id="connection-status-badge"
+            class="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-800"
+          >
+            <span
+              id="connection-status-dot-badge"
+              class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"
+            ></span>
+            <span id="connection-status-text-badge">Déconnecté</span>
+          </span>
+        </div>
+
+        <div class="mb-4">
+          <div class="text-sm text-gray-600 mb-1">ID de session :</div>
+          <div class="flex">
+            <code
+              id="session-id-display"
+              class="flex-1 bg-white p-2 rounded-l-md border border-r-0 border-gray-300 overflow-x-auto"
+            >
+              Chargement...
+            </code>
+            <button
+              id="copy-session-id"
+              class="px-3 py-2 bg-indigo-100 text-indigo-700 border border-l-0 border-indigo-300 rounded-r-md hover:bg-indigo-200 focus:outline-none"
+            >
+              <i class="far fa-copy"></i>
+            </button>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">
+            Partagez cet ID pour inviter d'autres participants
+          </div>
+        </div>
+
+        <div>
+          <div class="text-sm text-gray-600 mb-2">
+            Participants (<span id="participants-count">0</span>) :
+          </div>
+          <div id="participants-list" class="space-y-2">
+            <!-- Les participants seront ajoutés ici dynamiquement -->
+            <div class="text-gray-500 text-sm italic">
+              Aucun participant pour le moment
+            </div>
+          </div>
+        </div>
+
+        <!-- Salon vocal -->
+        <div
+          id="voice-room"
+          class="mt-4 p-3 bg-white border border-gray-200 rounded-md"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-medium text-gray-800">Salon vocal</h3>
+              <div class="text-xs text-gray-500">
+                Rejoignez l'audio P2P de la session
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button
+                id="voice-join-btn"
+                class="px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none"
+              >
+                Rejoindre
+              </button>
+              <button
+                id="voice-mute-btn"
+                disabled
+                class="px-3 py-1 bg-gray-100 text-gray-800 rounded-md hover:bg-gray-200 focus:outline-none"
+              >
+                Muet
+              </button>
+            </div>
+          </div>
+
+          <div class="text-xs text-gray-600 mb-2">Participants audio :</div>
+          <div
+            id="voice-participants-list"
+            class="space-y-1 text-sm text-gray-700"
+          >
+            <div class="text-gray-500 italic">
+              Aucun participant audio pour le moment
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chat-container" class="hidden">
+        <h2 class="text-lg font-medium text-gray-800 mb-3">
+          Chat de la session
+        </h2>
+        <div
+          id="chat-messages"
+          class="h-48 overflow-y-auto mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <!-- Les messages de chat seront ajoutés ici dynamiquement -->
+        </div>
+        <div class="flex space-x-2">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Tapez votre message..."
+            class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+          <button
+            id="send-message"
+            class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Envoyer
+          </button>
+          <!-- audio toggle moved into the voice room controls -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const vscode = acquireVsCodeApi();
+
+      // État de l'application
+      const appState = {
+        isConnected: false,
+        sessionId: "",
+        participants: [],
+        username: "",
+        socketId: "",
+      };
+
+      // Références aux éléments du DOM
+      const elements = {
+        connectionStatus: document.getElementById("connection-status"),
+        connectionStatusText: document.getElementById("connection-status-text"),
+        connectionStatusDot: document.getElementById("connection-status-dot"),
+        connectionStatusBadge: document.getElementById(
+          "connection-status-badge"
+        ),
+        connectionStatusTextBadge: document.getElementById(
+          "connection-status-text-badge"
+        ),
+        connectionStatusDotBadge: document.getElementById(
+          "connection-status-dot-badge"
+        ),
+        participantsList: document.getElementById("participants-list"),
+        participantsCount: document.getElementById("participants-count"),
+        sessionIdDisplay: document.getElementById("session-id-display"),
+        sessionInfo: document.getElementById("session-info"),
+        connectionForm: document.getElementById("connection-form"),
+        chatContainer: document.getElementById("chat-container"),
+        chatMessages: document.getElementById("chat-messages"),
+        chatInput: document.getElementById("chat-input"),
+        connectBtn: document.getElementById("connect-btn"),
+        disconnectBtn: document.getElementById("disconnect-btn"),
+        sendMessageBtn: document.getElementById("send-message"),
+        copySessionIdBtn: document.getElementById("copy-session-id"),
+        serverUrlInput: document.getElementById("server-url"),
+        usernameInput: document.getElementById("username"),
+        sessionIdInput: document.getElementById("session-id-input"),
+        soundToggleBtn: document.getElementById("sound-toggle-btn"),
+        voiceJoinBtn: document.getElementById("voice-join-btn"),
+        voiceMuteBtn: document.getElementById("voice-mute-btn"),
+        voiceParticipantsList: document.getElementById(
+          "voice-participants-list"
+        ),
+        voiceRecordBtn: document.getElementById("voice-record-btn"),
+        voiceRecordControls: document.getElementById("voice-record-controls"),
+      };
+
+      // Initialisation
+      function init() {
+        // Charger l'état sauvegardé s'il existe
+        const savedState = vscode.getState();
+        if (savedState) {
+          Object.assign(appState, savedState);
+          updateUI();
+        }
+
+        // Configurer les écouteurs d'événements
+        setupEventListeners();
+      }
+
+      // Configurer les écouteurs d'événements
+      function setupEventListeners() {
+        // Bouton de connexion
+        elements.connectBtn.addEventListener("click", handleConnect);
+
+        // Bouton de déconnexion
+        elements.disconnectBtn.addEventListener("click", handleDisconnect);
+
+        // Bouton d'envoi de message
+        elements.sendMessageBtn.addEventListener("click", handleSendMessage);
+
+        // Envoyer un message avec la touche Entrée
+        elements.chatInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") {
+            handleSendMessage();
+          }
+        });
+
+        // Copier l'ID de session
+        elements.copySessionIdBtn.addEventListener("click", () => {
+          navigator.clipboard
+            .writeText(appState.sessionId)
+            .then(() => {
+              showMessage("ID de session copié dans le presse-papiers");
+            })
+            .catch((err) => {
+              console.error("Erreur lors de la copie:", err);
+              showMessage("Erreur lors de la copie", "error");
+            });
+        });
+
+        // Voice room buttons
+        if (elements.voiceJoinBtn) {
+          elements.voiceJoinBtn.addEventListener("click", () => {
+            if (!audioEnabled) startAudio();
+            else stopAudio();
+            updateVoiceUI();
+          });
+        }
+
+        if (elements.voiceMuteBtn) {
+          elements.voiceMuteBtn.addEventListener("click", () => {
+            toggleMute();
+            updateVoiceUI();
+          });
+        }
+
+        // Recording button
+        if (elements.voiceRecordBtn) {
+          elements.voiceRecordBtn.addEventListener("click", () => {
+            if (!mediaRecorder || mediaRecorder.state === "inactive")
+              startRecording();
+            else stopRecording();
+            updateVoiceUI();
+          });
+        }
+      }
+
+      // Gérer la connexion
+      function handleConnect() {
+        const serverUrl = elements.serverUrlInput.value.trim();
+        const username = elements.usernameInput.value.trim();
+        const sessionId = elements.sessionIdInput.value.trim();
+
+        if (!serverUrl) {
+          showMessage("Veuillez entrer une URL de serveur valide", "error");
+          return;
+        }
+
+        if (!username) {
+          showMessage("Veuillez entrer un nom d'utilisateur", "error");
+          return;
+        }
+
+        // Mettre à jour l'état
+        appState.username = username;
+        appState.sessionId = sessionId || generateSessionId();
+
+        // Envoyer un message à l'extension pour se connecter
+        vscode.postMessage({
+          command: "connect",
+          serverUrl,
+          username,
+          sessionId: appState.sessionId,
+        });
+
+        // Mettre à jour l'UI
+        updateUI();
+        saveState();
+      }
+
+      // Gérer la déconnexion
+      function handleDisconnect() {
+        vscode.postMessage({
+          command: "disconnect",
+        });
+
+        // Réinitialiser l'état
+        appState.isConnected = false;
+        appState.participants = [];
+
+        // Mettre à jour l'UI
+        updateUI();
+        saveState();
+      }
+
+      // Gérer l'envoi d'un message
+      function handleSendMessage() {
+        const message = elements.chatInput.value.trim();
+        if (!message) return;
+
+        // Envoyer le message à l'extension
+        vscode.postMessage({
+          command: "sendMessage",
+          message: message,
+          parentId: appState.replyTo || null,
+          quotedText: appState.quotedText || null,
+        });
+
+        // Ajouter le message à l'interface
+        addMessage({
+          username: appState.username,
+          message: message,
+          isCurrentUser: true,
+          timestamp: new Date().toISOString(),
+        });
+
+        // Vider le champ de saisie
+        elements.chatInput.value = "";
+      }
+
+      // Ajouter un message au chat
+      function addMessage({
+        id,
+        username,
+        message,
+        isCurrentUser,
+        timestamp,
+        parentId,
+        quotedText,
+      }) {
+        const messageElement = document.createElement("div");
+        messageElement.className = `mb-2 ${isCurrentUser ? "text-right" : ""}`;
+
+        const time = new Date(timestamp).toLocaleTimeString();
+        // If this message is a reply/quote, render quoted text block
+        const quoteHtml = quotedText
+          ? `<div class="mb-1 p-2 bg-gray-100 text-gray-700 rounded text-sm italic">${escapeHtml(
+              quotedText
+            )}</div>`
+          : "";
+
+        // Add a small reply button area
+        const actionsHtml = `
+          <div class="mt-1 text-xs text-gray-400 space-x-2">
+            <button class="reply-btn text-indigo-600 hover:underline" data-id="${id}">Répondre</button>
+            <button class="quote-btn text-gray-600 hover:underline" data-id="${id}" data-quote="${escapeHtml(
+          message
+        )}">Citer</button>
+          </div>
+        `;
+
+        messageElement.innerHTML = `
+                <div class="inline-block max-w-xs md:max-w-md lg:max-w-lg xl:max-w-xl px-4 py-2 rounded-lg ${
+                  isCurrentUser
+                    ? "bg-indigo-100 text-indigo-900"
+                    : "bg-gray-200 text-gray-900"
+                }">
+                    <div class="font-medium">${escapeHtml(
+                      username
+                    )} <span class="text-xs text-gray-500">${time}</span></div>
+                    ${quoteHtml}
+                    <div>${escapeHtml(message)}</div>
+                    ${actionsHtml}
+                </div>
+            `;
+
+        elements.chatMessages.appendChild(messageElement);
+        elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+
+        // wire up reply/quote buttons
+        const replyBtn = messageElement.querySelector(".reply-btn");
+        const quoteBtn = messageElement.querySelector(".quote-btn");
+
+        if (replyBtn) {
+          replyBtn.addEventListener("click", (e) => {
+            const id = (e.currentTarget || e.target).getAttribute("data-id");
+            startReply(id, username, message);
+          });
+        }
+
+        if (quoteBtn) {
+          quoteBtn.addEventListener("click", (e) => {
+            const el = e.currentTarget || e.target;
+            const id = el.getAttribute("data-id");
+            const q = el.getAttribute("data-quote");
+            startQuote(id, q, username);
+          });
+        }
+      }
+
+      // Start a reply: set replyTo id and show small indicator
+      function startReply(id, username, message) {
+        appState.replyTo = id;
+        appState.quotedText = null;
+        elements.chatInput.placeholder = `Répondre à ${username}...`;
+        saveState();
+        showMessage(`Réponse en cours à ${username}`, "info");
+      }
+
+      // Start quote: prefill quotedText and show indicator
+      function startQuote(id, quotedText, username) {
+        appState.replyTo = id;
+        appState.quotedText = quotedText;
+        elements.chatInput.placeholder = `Citer ${username}...`;
+        saveState();
+        showMessage(`Citation ajoutée`, "info");
+      }
+
+      // Mettre à jour l'interface utilisateur
+      function updateUI() {
+        // Mettre à jour le statut de connexion
+        if (appState.isConnected) {
+          document.body.classList.add("connected");
+          document.body.classList.remove("disconnected");
+
+          elements.connectionStatusText.textContent = "Connecté";
+          elements.connectionStatusTextBadge.textContent = "Connecté";
+          elements.connectionStatusDot.className =
+            "w-3 h-3 rounded-full bg-green-500 mr-2";
+          elements.connectionStatusDotBadge.className =
+            "inline-block w-2 h-2 rounded-full bg-green-500 mr-1";
+
+          elements.connectBtn.disabled = true;
+          elements.disconnectBtn.disabled = false;
+          elements.sessionInfo.classList.remove("hidden");
+          elements.chatContainer.classList.remove("hidden");
+        } else {
+          document.body.classList.add("disconnected");
+          document.body.classList.remove("connected");
+
+          elements.connectionStatusText.textContent = "Déconnecté";
+          elements.connectionStatusTextBadge.textContent = "Déconnecté";
+          elements.connectionStatusDot.className =
+            "w-3 h-3 rounded-full bg-red-500 mr-2";
+          elements.connectionStatusDotBadge.className =
+            "inline-block w-2 h-2 rounded-full bg-red-500 mr-1";
+
+          elements.connectBtn.disabled = false;
+          elements.disconnectBtn.disabled = true;
+          elements.sessionInfo.classList.add("hidden");
+          elements.chatContainer.classList.add("hidden");
+        }
+
+        // Mettre à jour l'ID de session
+        elements.sessionIdDisplay.textContent =
+          appState.sessionId || "Chargement...";
+
+        // Mettre à jour la liste des participants
+        updateParticipantsList();
+      }
+
+      // Mettre à jour la liste des participants
+      function updateParticipantsList() {
+        if (!elements.participantsList) return;
+
+        if (appState.participants.length === 0) {
+          elements.participantsList.innerHTML = `
+                    <div class="text-gray-500 text-sm italic">Aucun participant pour le moment</div>
+                `;
+        } else {
+          elements.participantsList.innerHTML = appState.participants
+            .map((participant) => {
+              const initials = getInitials(
+                participant.username || participant.id
+              );
+              const color = avatarColor(participant.username || participant.id);
+
+              return `
+                        <div class="participant flex items-center py-1">
+                            <div class="flex items-center justify-center w-8 h-8 rounded-full mr-3 text-white font-medium" style="background:${color};">
+                                ${initials}
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="participant-name">${
+                                  participant.username || participant.id
+                                }</span>
+                                <span class="text-xs text-gray-500">${
+                                  participant.id === appState.socketId
+                                    ? "Vous"
+                                    : ""
+                                }</span>
+                            </div>
+                        </div>
+                    `;
+            })
+            .join("");
+        }
+
+        elements.participantsCount.textContent = appState.participants.length;
+        // Update voice participants UI whenever participants change
+        updateVoiceParticipantsUI();
+      }
+
+      // Update voice room UI (join/leave, mute state)
+      function updateVoiceUI() {
+        if (!elements.voiceJoinBtn) return;
+        elements.voiceJoinBtn.textContent = audioEnabled
+          ? "Quitter"
+          : "Rejoindre";
+        if (elements.voiceMuteBtn) {
+          if (!localStream) {
+            elements.voiceMuteBtn.disabled = true;
+            elements.voiceMuteBtn.textContent = "Muet";
+          } else {
+            elements.voiceMuteBtn.disabled = false;
+            const muted =
+              localStream &&
+              localStream.getAudioTracks().every((t) => !t.enabled);
+            elements.voiceMuteBtn.textContent = muted
+              ? "Activer le micro"
+              : "Muet";
+          }
+        }
+        updateVoiceParticipantsUI();
+        // update record button state
+        if (elements.voiceRecordBtn) {
+          const isRecording =
+            mediaRecorder && mediaRecorder.state === "recording";
+          if (!localStream || !audioEnabled) {
+            elements.voiceRecordBtn.disabled = true;
+            elements.voiceRecordBtn.textContent = "Démarrer l'enregistrement";
+          } else {
+            elements.voiceRecordBtn.disabled = false;
+            elements.voiceRecordBtn.textContent = isRecording
+              ? "Arrêter l'enregistrement"
+              : "Démarrer l'enregistrement";
+          }
+        }
+        if (
+          elements.voiceRecordControls &&
+          !document.getElementById("voice-record-download")
+        ) {
+          // ensure placeholder text exists
+          if (
+            !elements.voiceRecordControls.innerText ||
+            elements.voiceRecordControls.innerText.trim() === ""
+          ) {
+            elements.voiceRecordControls.textContent = "Aucun enregistrement";
+          }
+        }
+      }
+
+      // Render the small list of participants with audio indicators
+      function updateVoiceParticipantsUI() {
+        if (!elements.voiceParticipantsList) return;
+        if (appState.participants.length === 0) {
+          elements.voiceParticipantsList.innerHTML =
+            '<div class="text-gray-500 italic">Aucun participant audio pour le moment</div>';
+          return;
+        }
+
+        // Build list, mark local user and display simple speaker icon when audio element exists
+        elements.voiceParticipantsList.innerHTML = appState.participants
+          .map((p) => {
+            const isMe = p.id === appState.socketId;
+            const speakerExists = !!document.querySelector(
+              `audio[data-peer="${p.id}"]`
+            );
+            return `
+              <div class="flex items-center justify-between" data-voice-row="${
+                p.id
+              }">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 rounded-full bg-indigo-200 text-indigo-800 flex items-center justify-center text-xs font-medium">${getInitials(
+                    p.username || p.id
+                  )}</div>
+                  <div class="text-sm name-cell">${escapeHtml(
+                    p.username || p.id
+                  )} ${
+              isMe ? '<span class="text-xs text-gray-400">(Vous)</span>' : ""
+            }</div>
+                </div>
+                <div class="flex items-center space-x-3">
+                  <div class="text-sm text-gray-600 speaker-indicator">${
+                    speakerExists ? "🔊" : "—"
+                  }</div>
+                  <button class="remote-mute-btn px-2 py-1 text-xs bg-gray-100 rounded" data-peer="${
+                    p.id
+                  }">${speakerExists ? "Couper" : "Couper"}</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // wire up remote mute buttons
+        const muteBtns =
+          elements.voiceParticipantsList.querySelectorAll(".remote-mute-btn");
+        muteBtns.forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const peerId = (e.currentTarget || e.target).getAttribute(
+              "data-peer"
+            );
+            toggleRemoteMute(peerId);
+            // toggle button label
+            const a = document.querySelector(`audio[data-peer="${peerId}"]`);
+            if (a) {
+              const muted = !!a.muted;
+              btn.textContent = muted ? "Réactiver" : "Couper";
+            }
+          });
+        });
+      }
+
+      // Toggle mute for local microphone (disable/enable audio tracks)
+      function toggleMute() {
+        if (!localStream) return;
+        const tracks = localStream.getAudioTracks();
+        if (!tracks || tracks.length === 0) return;
+        const currentlyMuted = tracks.every((t) => !t.enabled);
+        tracks.forEach((t) => (t.enabled = currentlyMuted));
+        // If we just unmuted, ensure analyzer or updates run
+        updateVoiceUI();
+      }
+
+      // Render loop for a peer's analyser -> draw level into a small DOM meter
+      function renderMeterLoop(peerId) {
+        const win = window;
+        if (!win._remoteAnalysers) return;
+        const info = win._remoteAnalysers.get(peerId);
+        if (!info || !info.analyser) return;
+        const analyser = info.analyser;
+
+        const canvasId = `voice-meter-${peerId}`;
+        let canvas = document.getElementById(canvasId);
+        if (!canvas) {
+          canvas = document.createElement("div");
+          canvas.id = canvasId;
+          canvas.className = "inline-block ml-2";
+          // attach to participant row if exists
+          const row = document.querySelector(`div[data-voice-row="${peerId}"]`);
+          if (row && row.querySelector) {
+            row.querySelector(".text-sm")?.appendChild(canvas);
+          } else {
+            // fallback: append to participants list
+            const list = document.getElementById("voice-participants-list");
+            if (list) list.appendChild(canvas);
+          }
+        }
+
+        const bufLen = analyser.frequencyBinCount;
+        const data = new Uint8Array(bufLen);
+
+        (function loop() {
+          try {
+            analyser.getByteFrequencyData(data);
+            // compute RMS-like level
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+            const rms = Math.sqrt(sum / data.length) / 255;
+            const pct = Math.min(1, Math.max(0, rms));
+            if (canvas) {
+              canvas.style.width = 30 + pct * 70 + "px";
+              canvas.style.height = "10px";
+              canvas.style.background = `linear-gradient(90deg, #10b981 ${
+                pct * 100
+              }%, #e5e7eb ${pct * 100}%)`;
+              canvas.style.borderRadius = "4px";
+            }
+          } catch (e) {
+            return; // stop if analyser disconnected
+          }
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      // Toggle remote peer audio locally (mute/unmute <audio> element)
+      function toggleRemoteMute(peerId) {
+        const audioEl = document.querySelector(`audio[data-peer="${peerId}"]`);
+        if (!audioEl) return;
+        audioEl.muted = !audioEl.muted;
+        // update the UI speaker indicator if needed
+        const row = document.querySelector(`div[data-voice-row="${peerId}"]`);
+        if (row) {
+          const indicator = row.querySelector(".speaker-indicator");
+          if (indicator) indicator.textContent = audioEl.muted ? "🔈" : "🔊";
+        }
+      }
+
+      // Afficher un message à l'utilisateur
+      function showMessage(message, type = "info") {
+        const messageElement = document.createElement("div");
+        messageElement.className = `fixed bottom-4 right-4 px-4 py-2 rounded-md shadow-lg ${
+          type === "error"
+            ? "bg-red-100 text-red-800"
+            : "bg-indigo-100 text-indigo-800"
+        }`;
+        messageElement.textContent = message;
+
+        document.body.appendChild(messageElement);
+
+        // Supprimer le message après 3 secondes
+        setTimeout(() => {
+          messageElement.remove();
+        }, 3000);
+      }
+
+      // Générer un ID de session aléatoire
+      function generateSessionId() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+          /[xy]/g,
+          function (c) {
+            const r = (Math.random() * 16) | 0;
+            const v = c === "x" ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          }
+        );
+      }
+
+      // Audio notification using Web Audio API (no external asset)
+      let _audioCtx = null;
+      function playBeep() {
+        try {
+          if (!_audioCtx) {
+            _audioCtx = new (window.AudioContext ||
+              window.webkitAudioContext)();
+          }
+          const ctx = _audioCtx;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.value = 880; // A5
+          g.gain.value = 0.05;
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          setTimeout(() => {
+            o.stop();
+          }, 120);
+        } catch (e) {
+          // ignore audio errors
+          console.error("Audio play error", e);
+        }
+      }
+
+      // Toggle UI for sound button
+      function updateSoundButton() {
+        if (!elements.soundToggleBtn) return;
+        elements.soundToggleBtn.textContent = appState.soundEnabled
+          ? "🔔"
+          : "🔕";
+      }
+
+      // Setup sound toggle listener
+      if (elements.soundToggleBtn) {
+        elements.soundToggleBtn.addEventListener("click", () => {
+          appState.soundEnabled = !appState.soundEnabled;
+          updateSoundButton();
+          saveState();
+        });
+      }
+
+      // Obtenir les initiales pour l'avatar à partir du nom
+      function getInitials(name) {
+        if (!name) return "?";
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      // Générer une couleur HSL basée sur le nom
+      function avatarColor(name) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+          hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash) % 360;
+        return `hsl(${hue}, 65%, 45%)`;
+      }
+
+      // Sauvegarder l'état
+      function saveState() {
+        vscode.setState(appState);
+      }
+
+      // Écouter les messages de l'extension
+      window.addEventListener("message", (event) => {
+        const message = event.data;
+
+        switch (message.command) {
+          case "connectionStatus":
+            appState.isConnected = message.isConnected;
+            appState.socketId = message.socketId || "";
+            updateUI();
+            break;
+
+          case "updateParticipants":
+            appState.participants = message.participants || [];
+            updateParticipantsList();
+            break;
+
+          case "newMessage":
+            addMessage({
+              username: message.username,
+              message: message.message,
+              isCurrentUser: message.username === appState.username,
+              timestamp: message.timestamp || new Date().toISOString(),
+            });
+
+            // Show visual and audio notifications for messages from others
+            if (message.username !== appState.username) {
+              // small toast
+              showMessage(`Nouveau message de ${message.username}`);
+              if (appState.soundEnabled) {
+                playBeep();
+              }
+            }
+            break;
+
+          case "chatHistory":
+            // Render temporary chat history (no sounds)
+            if (Array.isArray(message.messages)) {
+              message.messages.forEach((m) => {
+                addMessage({
+                  username: m.from,
+                  message: m.text,
+                  isCurrentUser: m.from === appState.username,
+                  timestamp: m.timestamp,
+                });
+              });
+            }
+            break;
+
+          case "error":
+            showMessage(message.message, "error");
+            break;
+        }
+
+        saveState();
+      });
+
+      // Initialiser l'application
+      init();
+
+      // -----------------------------
+      // WebRTC audio (basic P2P mesh via Socket.IO signaling)
+      // -----------------------------
+      let localStream = null;
+      const pcs = new Map(); // peerId -> RTCPeerConnection
+      let audioEnabled = false;
+      // recording state
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      // audio toggle button removed from chat; use voice join button instead
+
+      function createPeerConnection(peerId, isInitiator = false) {
+        if (pcs.has(peerId)) return pcs.get(peerId);
+
+        const pc = new RTCPeerConnection({
+          iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+        });
+
+        // send ICE candidates to the other peer
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            vscode.postMessage({
+              command: "webrtc:signal",
+              signal: {
+                to: peerId,
+                type: "candidate",
+                candidate: event.candidate,
+              },
+            });
+          }
+        };
+
+        // when remote stream arrives, play it and attach analyser for meter
+        pc.ontrack = (ev) => {
+          let audioEl = document.querySelector(`audio[data-peer="${peerId}"]`);
+          if (!audioEl) {
+            audioEl = document.createElement("audio");
+            audioEl.autoplay = true;
+            audioEl.setAttribute("data-peer", peerId);
+            audioEl.style.display = "none";
+            document.body.appendChild(audioEl);
+          }
+          audioEl.srcObject = ev.streams[0];
+
+          // create an analyser node for this peer so we can display a level meter
+          try {
+            const win = window;
+            if (!win._remoteAnalysers) win._remoteAnalysers = new Map();
+            const map = win._remoteAnalysers;
+            // if already have analyser for this peer, disconnect old source
+            if (map.has(peerId)) {
+              // replace source
+            }
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              if (!win._sharedAudioCtx) win._sharedAudioCtx = new AudioCtx();
+              const actx = win._sharedAudioCtx;
+              const analyser = actx.createAnalyser();
+              analyser.fftSize = 256;
+              const source = actx.createMediaStreamSource(ev.streams[0]);
+              source.connect(analyser);
+              map.set(peerId, { analyser, source });
+
+              // start a loop to render the meter for this peer
+              renderMeterLoop(peerId);
+            }
+          } catch (e) {
+            console.warn("Analyser setup failed", e);
+          }
+
+          // update UI to indicate this peer has audio
+          try {
+            if (typeof updateVoiceParticipantsUI === "function")
+              updateVoiceParticipantsUI();
+          } catch (e) {}
+        };
+
+        // add local tracks
+        if (localStream) {
+          localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+        }
+
+        pcs.set(peerId, pc);
+        return pc;
+      }
+
+      async function startAudio() {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          audioEnabled = true;
+          // update voice join button label instead of audioToggleBtn
+          if (elements.voiceJoinBtn)
+            elements.voiceJoinBtn.textContent = "Quitter";
+
+          // create offers to all existing participants
+          appState.participants.forEach(async (p) => {
+            if (p.id === appState.socketId) return;
+            const pc = createPeerConnection(p.id, true);
+            // ensure tracks are added
+            localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            vscode.postMessage({
+              command: "webrtc:signal",
+              signal: { to: p.id, type: "offer", sdp: pc.localDescription },
+            });
+          });
+        } catch (err) {
+          console.error("Erreur audio:", err);
+          showMessage("Impossible d'accéder au micro", "error");
+        }
+      }
+
+      function stopAudio() {
+        audioEnabled = false;
+        if (elements.voiceJoinBtn)
+          elements.voiceJoinBtn.textContent = "Rejoindre";
+        // stop and remove local tracks
+        if (localStream) {
+          localStream.getTracks().forEach((t) => t.stop());
+          localStream = null;
+        }
+        // close all peer connections
+        pcs.forEach((pc, id) => {
+          try {
+            pc.close();
+          } catch (e) {}
+        });
+        pcs.clear();
+        // remove audio elements
+        document
+          .querySelectorAll("audio[data-peer]")
+          .forEach((a) => a.remove());
+      }
+
+      // Recording helpers: start/stop local recording of localStream using MediaRecorder
+      function startRecording() {
+        if (!localStream) {
+          showMessage(
+            "Rejoignez d'abord le salon vocal pour enregistrer",
+            "error"
+          );
+          return;
+        }
+        recordedChunks = [];
+        try {
+          const options = { mimeType: "audio/webm" };
+          mediaRecorder = new MediaRecorder(localStream, options);
+        } catch (e) {
+          try {
+            mediaRecorder = new MediaRecorder(localStream);
+          } catch (err) {
+            console.error("MediaRecorder not supported", err);
+            showMessage(
+              "Enregistrement non supporté dans ce navigateur",
+              "error"
+            );
+            return;
+          }
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          const controls = elements.voiceRecordControls;
+          if (controls) {
+            controls.innerHTML = "";
+            const a = document.createElement("a");
+            a.href = url;
+            a.id = "voice-record-download";
+            a.download = `codingvibe-recording-${Date.now()}.webm`;
+            a.textContent = "Télécharger l'enregistrement";
+            a.className = "text-indigo-600 underline";
+            controls.appendChild(a);
+          }
+          showMessage("Enregistrement prêt", "info");
+        };
+
+        mediaRecorder.start();
+        showMessage("Enregistrement démarré", "info");
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+        }
+      }
+
+      // audio toggle moved to voice join button
+
+      // Handle incoming WebRTC signals forwarded from the extension
+      window.addEventListener("message", async (ev) => {
+        const message = ev.data;
+        if (message.command !== "webrtc:signal") return;
+        const sig = message.signal;
+        if (!sig) return;
+
+        // if the signal has a 'to' field and it's not for me, ignore
+        if (sig.to && sig.to !== appState.socketId) return;
+
+        const from = sig.from;
+
+        if (sig.type === "offer") {
+          // create pc if not exists
+          const pc = createPeerConnection(from, false);
+          if (localStream)
+            localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            vscode.postMessage({
+              command: "webrtc:signal",
+              signal: { to: from, type: "answer", sdp: pc.localDescription },
+            });
+          } catch (err) {
+            console.error("Error handling offer", err);
+          }
+        } else if (sig.type === "answer") {
+          const pc = pcs.get(from);
+          if (pc) {
+            await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+          }
+        } else if (sig.type === "candidate") {
+          const pc = pcs.get(from);
+          if (pc && sig.candidate) {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
+            } catch (e) {
+              console.warn("addIce failed", e);
+            }
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
